@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Maven Build & Tests') {
+            steps {
+                sh 'mvn clean verify'
+            }
+        }
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn sonar:sonar'
+                }
+            }
+        }
+        stage('Docker Compose Deploy') {
+            steps {
+                sh 'docker compose up --build -d'
+            }
+        }
+    }
+}
